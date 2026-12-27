@@ -262,7 +262,9 @@ def main() -> int:
     table(some)
     print()
     remarks(some, done, r)
-    print("結論：" + ("該相符的都相符" if good else "有「不符」或查不到的，請把整個畫面告訴我們"))
+    left = len(some) - len(done)
+    print("結論：" + ("還沒有算完的，看不出來" if not done else "有「不符」或查不到的，請把整個畫面告訴我們" if not good else
+                    "該相符的都相符" + (f"，還有 {left} 個沒算完" if left else "")))
     return 0 if good else 1
 
 

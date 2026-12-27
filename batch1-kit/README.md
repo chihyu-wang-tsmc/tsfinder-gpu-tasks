@@ -99,7 +99,7 @@ uv run --extra gpu --extra embed python ../tsfinder-gpu-tasks/batch1-kit/certify
 
 虛頻不是剛好 1 個的候選，不用查兩側，幾分鐘就會結束。
 
-rxn3 的 s0、s4 不在這一批。它們要算得更細，會另外開一個 repo。
+rxn3 的 s0、s4 不在這一批。它們要算得更細，另外放在 [tsfinder-gpu-tasks-rxn3](https://github.com/chihyu-wang-tsmc/tsfinder-gpu-tasks-rxn3)。
 
 ## 怎麼看結果
 
