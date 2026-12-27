@@ -126,10 +126,14 @@ def row(*cells):
 
 
 def item(title, checked, good, bad="不符"):
-    """One line of the list. `checked` maps a candidate to True, False or None (nothing stored to compare with)."""
+    """One line of the list. `checked` maps a candidate to True, False or None (nothing stored to compare with).
+
+    `good` is what the line says if all agree; the names of those that do not are put in front of a `good` that ends
+    in a bracket, because that one holds the numbers."""
     wrong = [n for n, ok in checked.items() if ok is False]
     lost = [n for n, ok in checked.items() if ok is None]
-    word, text = (bad, "、".join(wrong)) if wrong else ("相符", good)
+    named = "、".join(wrong[:6]) + (f" 等 {len(wrong)} 個" if len(wrong) > 6 else "")
+    word, text = (bad, f"{named}：{good}" if good.endswith("）") else named) if wrong else ("相符", good)
     if len(lost) == len(checked):
         word, text = "還不能查", "找不到存檔（out/<候選>/store）" if checked else "要查的候選還沒算完"
     elif lost:
