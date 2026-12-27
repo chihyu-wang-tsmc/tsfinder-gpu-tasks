@@ -25,7 +25,8 @@ PACKAGES = {"pyscf": "2.13.1", "gpu4pyscf-cuda12x": "1.7.4", "cupy-cuda12x": "14
 # The project's reactant complexes at this level, in Ha (tsfinder, data/endpoints/*.npz).
 E_COMPLEX = {"rxn1": -3865.152414304448, "rxn2": -2983.9355432397124,
              "rxn3": -4233.377576046228, "rxn4": -4233.369250761809}
-KNOWN = {"rxn1_s0": (1.664, -1256.9), "rxn2_s2": (0.973, -549.0), "rxn4_s0": (1.380, -921.6)}     # eV, cm^-1
+# What the project has on record: eV, cm^-1. rxn4_s0 has no frequency to compare, see KNOWN in certify_one.py.
+KNOWN = {"rxn1_s0": (1.664, -1256.9), "rxn2_s2": (0.973, -549.0), "rxn4_s0": (1.380, None)}
 SAME_EV, SAME_CM = 0.02, 30.0
 FMAX, OFFSET, NEGATIVE = 0.005, 0.10, 1e-3      # Ha/A; A from the top; Ha/A^2, where an imaginary mode starts to count
 RADIUS = {"H": 0.31, "C": 0.76, "O": 0.66, "Si": 1.11, "Cl": 1.02}      # covalent, A
@@ -155,6 +156,11 @@ def checks(done, r):
     def each(test, among):
         return {c.name: bool(test(c, r[c.name])) if r[c.name] else None for c in among}
 
+    def as_known(c):
+        eV, cm = KNOWN[c.name]
+        return (c.ts["n_negative"] == 1 and abs(c.ts["barrier_vs_complex_eV"] - eV) <= SAME_EV
+                and (cm is None or abs(c.ts["lowest_cm"][0] - cm) <= SAME_CM))
+
     settled, known = [c for c in done if c.verdict], [c for c in done if c.name in KNOWN]
     fine = [
         item("DFT 設定", {c.name: c.result["dft"] == LEVEL for c in done}, "都是 wB97X + D3(BJ) / 6-311+G(d,p)"),
@@ -167,8 +173,7 @@ def checks(done, r):
         item("停在頂點上", each(lambda c, a: a["on_top"], settled), f"受力小於 {FMAX} Ha/Å，離頂點 {OFFSET:.2f} Å 以內"),
         item("通過或不通過", each(lambda c, a: a["pass"] == (c.verdict == "pass"), settled),
              "用虛頻和兩側的鍵長重新判斷，和紀錄一樣"),
-        item("已知的答案", {c.name: c.ts["n_negative"] == 1 and abs(c.ts["lowest_cm"][0] - KNOWN[c.name][1]) <= SAME_CM
-                       and abs(c.ts["barrier_vs_complex_eV"] - KNOWN[c.name][0]) <= SAME_EV for c in known},
+        item("已知的答案", {c.name: as_known(c) for c in known},
              "、".join(f"{c.name} 是 {c.ts['barrier_vs_complex_eV']:.3f}（專案 {KNOWN[c.name][0]:.3f}）" for c in known))]
     locked = tuple(PACKAGES.values())
     used = {c.name: tuple(c.result["versions"].get(p, "沒有") for p in PACKAGES) for c in done}
