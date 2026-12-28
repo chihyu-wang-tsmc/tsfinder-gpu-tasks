@@ -42,7 +42,6 @@ except ImportError:
 
 HERE = Path(__file__).resolve().parent
 MODELS = {"esen": "eSEN", "uma": "UMA"}
-FIRST = {"esen": ("rxn2_s2", "rxn4_s0"), "uma": ("rxn2_s3",)}       # run before anything else, against our numbers
 EV, CM = 27.211386245988, 521.47                # Ha -> eV; sqrt(eV / A^2 / amu) -> cm^-1
 MASS = {"H": 1.008, "C": 12.011, "O": 15.999, "Si": 28.085, "Cl": 35.45}
 SAME_START, SAME_END = 0.002, 0.005             # eV; further off from our numbers, something is different
@@ -51,7 +50,7 @@ SOFT, UP, DOWN, MOST = 0.001, 0.10, 0.20, 80    # Ha/A^2; A that an atom moves a
 RENEW = 10                                      # steps on one exact Hessian
 PUSHES, PUSH = 3, 0.25                          # rounds; A
 EXPECTED = 0.003                                # Ha/A that the forces may be off after a step of full length
-CALLS = {26: 700, 27: 700, 33: 900}             # what one structure takes, by its number of atoms; for the estimate
+CALLS = {26: 700, 27: 700, 33: 1100}            # what one structure takes, by its number of atoms; for the estimate
 
 
 # --- the reactions and the structures to start from ----------------------------------------------
@@ -465,7 +464,7 @@ def main() -> int:
         print(f"     還有 {len(left)} 個要算，大約 {sum(cost) * seconds / 60:.0f} 分鐘", flush=True)
         if a.check:
             continue
-        for name in FIRST[key]:
+        for name in known["first"][key]:        # before anything else, against our numbers
             f = path(key, name, from_kit=True)
             q = read(f)
             if not q.get("finished"):
@@ -474,7 +473,7 @@ def main() -> int:
                 print("請先停下來，把這個畫面告訴我們")
                 return 1
         for name in left:
-            if not read(path(key, name)).get("finished"):           # FIRST may have done it just now
+            if not read(path(key, name)).get("finished"):           # with --from-kit it may be one of those
                 failed += attempt(key, name, starts[name], path(key, name), a.device) is None
     if a.check:
         print("檔案和模型都核對過了，可以開始算")

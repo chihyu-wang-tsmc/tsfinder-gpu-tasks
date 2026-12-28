@@ -21,7 +21,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 MODELS = {"esen": "eSEN", "uma": "UMA"}
 SAME_END = 0.005                                # eV; further off from our numbers, something is different
-SAME_PASS = 0.08                                # A; copies of one pass were up to 0.03 apart, two passes at least 0.30
+SAME_PASS = 0.08                                # A; copies of one pass were up to 0.05 apart, two passes at least 0.18
 
 
 # --- reading what is on the disk ----------------------------------------------------------------
@@ -118,8 +118,8 @@ def checks(results, known, out):
                 (f"{name} 有 {q['structures']} 個結構和我們算的比，最大差 {q['largest_eV']:.4f} eV", 1))
     for key, name in MODELS.items():
         same, text = True, []
-        for n, want in known["end"][key].items():
-            q = read(out / key / f"{'kit_' if n in known['batch1'] else ''}{n}.json")
+        for n in known["first"][key]:           # the others may stop in the next pass on another machine
+            q, want = read(out / key / f"kit_{n}.json"), known["end"][key][n]
             if q.get("finished"):
                 good = q["settled"] and abs(q["end"]["eV"] - want["eV"]) <= SAME_END
                 same &= good
