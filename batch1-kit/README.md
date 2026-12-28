@@ -165,12 +165,12 @@ uv run --extra gpu --extra embed python ../tsfinder-gpu-tasks/batch1-kit/check_r
 uv run --extra gpu --extra embed python ../tsfinder-gpu-tasks/batch1-kit/check_results.py rxn1_s2
 ```
 
-細節裡，同一個虛頻有兩個數字，例如 −1062 和 −1076。兩個都沒有算錯，是同一份曲率的兩種換算，差別在什麼時候扣掉整個分子的平移和轉動：
+細節裡，同一個虛頻有兩個數字，例如 `頻率 -1062（標準的換算是 -1076）`。兩個來自同一份曲率，差別在怎麼扣掉整個分子的平移和轉動：
 
-- 前面的數字照專案的算法：先扣掉，再乘上原子質量。要和專案的紀錄比，請看這個。
-- 括號裡的數字：先乘上原子質量，再扣掉。PySCF 內建的振動分析（`harmonic_analysis`）就是這樣算的。
+- **括號裡的是標準的換算，以這個為準。** PySCF 內建的振動分析（`harmonic_analysis`）和 [Gaussian](https://gaussian.com/vib) 也這樣算。
+- 前面的數字照專案的舊算法，扣的時候沒有考慮原子質量，所以小了大約 1%。只有要和專案的舊紀錄比，才看這個。畫面上其他地方的頻率也是舊算法。
 
-氫在動的虛頻，兩個數字大約差 1%。虛頻的個數不受影響。
+虛頻的個數、能障和判定都不受影響。
 
 ## 腳本測到哪裡
 
